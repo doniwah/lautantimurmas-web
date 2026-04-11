@@ -44,6 +44,45 @@ class Product extends Model
         return $this->hasMany(BundleItem::class);
     }
 
+    public function images(): HasMany
+    {
+        return $this->hasMany(ProductImage::class)->orderBy('sort_order');
+    }
+
+    /**
+     * Get all image URLs including legacy 'gambar' column.
+     */
+    public function getAllImageUrlsAttribute(): array
+    {
+        $urls = [];
+
+        // Add images from product_images table
+        foreach ($this->images as $img) {
+            $path = $img->path;
+            if (str_starts_with($path, 'http')) {
+                $urls[] = $path;
+            } elseif (str_starts_with($path, '/storage/')) {
+                $urls[] = $path;
+            } else {
+                $urls[] = '/storage/' . $path;
+            }
+        }
+
+        // If no images in table but legacy gambar column exists, use that
+        if (empty($urls) && $this->gambar) {
+            $g = $this->gambar;
+            if (str_starts_with($g, 'http')) {
+                $urls[] = $g;
+            } elseif (str_starts_with($g, '/storage/')) {
+                $urls[] = $g;
+            } else {
+                $urls[] = '/storage/' . $g;
+            }
+        }
+
+        return $urls;
+    }
+
     public function isLowStock(): bool
     {
         return $this->stok <= $this->stok_minimum;

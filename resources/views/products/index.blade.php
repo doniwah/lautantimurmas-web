@@ -51,6 +51,21 @@
         font-size: 0.625rem;
         padding: 0.125rem 0.375rem;
     }
+    .image-count-badge {
+        position: absolute;
+        bottom: 0.5rem;
+        left: 0.5rem;
+        z-index: 10;
+        background: rgba(0,0,0,0.55);
+        backdrop-filter: blur(4px);
+        color: white;
+        font-size: 0.625rem;
+        padding: 0.125rem 0.5rem;
+        border-radius: 1rem;
+        display: flex;
+        align-items: center;
+        gap: 0.25rem;
+    }
     .line-clamp-2 {
         display: -webkit-box;
         -webkit-line-clamp: 2;
@@ -65,8 +80,6 @@
     .product-bg-4 { background: linear-gradient(135deg, hsl(30 80% 95%), hsl(40 80% 90%)); }
     .product-bg-5 { background: linear-gradient(135deg, hsl(350 70% 95%), hsl(340 70% 90%)); }
     .product-bg-6 { background: linear-gradient(135deg, hsl(190 70% 93%), hsl(200 70% 88%)); }
-
-
 
     .product-icon-1 { color: hsl(220 80% 60%); }
     .product-icon-2 { color: hsl(270 80% 60%); }
@@ -99,7 +112,79 @@
         border: 1px solid hsl(252 87% 68% / 0.1);
     }
 
-    /* Image upload area */
+    /* Image Carousel */
+    .carousel-container {
+        width: 100%;
+        height: 100%;
+        position: relative;
+        overflow: hidden;
+    }
+    .carousel-track {
+        display: flex;
+        width: 100%;
+        height: 100%;
+        transition: transform 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .carousel-slide {
+        min-width: 100%;
+        height: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+    .carousel-slide img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+    .carousel-btn {
+        position: absolute;
+        top: 50%;
+        transform: translateY(-50%);
+        z-index: 15;
+        background: rgba(0,0,0,0.35);
+        backdrop-filter: blur(4px);
+        border: none;
+        color: white;
+        width: 2rem;
+        height: 2rem;
+        border-radius: 50%;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: background 0.2s;
+    }
+    .carousel-btn:hover {
+        background: rgba(0,0,0,0.6);
+    }
+    .carousel-btn.prev { left: 0.5rem; }
+    .carousel-btn.next { right: 0.5rem; }
+    .carousel-dots {
+        position: absolute;
+        bottom: 0.75rem;
+        left: 50%;
+        transform: translateX(-50%);
+        display: flex;
+        gap: 0.375rem;
+        z-index: 15;
+    }
+    .carousel-dot {
+        width: 0.5rem;
+        height: 0.5rem;
+        border-radius: 50%;
+        background: rgba(255,255,255,0.45);
+        border: none;
+        cursor: pointer;
+        padding: 0;
+        transition: all 0.2s;
+    }
+    .carousel-dot.active {
+        background: white;
+        transform: scale(1.25);
+    }
+
+    /* Multi-image upload area */
     .image-upload-area {
         border: 2px dashed hsl(220 13% 85%);
         border-radius: 0.75rem;
@@ -114,27 +199,74 @@
         border-color: hsl(252 87% 68%);
         background: hsl(252 87% 68% / 0.05);
     }
-    .image-upload-area img {
-        width: 100%;
-        height: 150px;
-        object-fit: cover;
-        border-radius: 0.5rem;
+    .upload-preview-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(80px, 1fr));
+        gap: 0.5rem;
+        margin-top: 0.75rem;
     }
-    .image-remove-btn {
+    .upload-preview-item {
+        position: relative;
+        aspect-ratio: 1;
+        border-radius: 0.5rem;
+        overflow: hidden;
+        border: 1px solid hsl(220 13% 91%);
+    }
+    .upload-preview-item img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+    .upload-preview-item .main-badge {
         position: absolute;
-        top: 0.5rem;
-        right: 0.5rem;
+        top: 0.125rem;
+        left: 0.125rem;
+        font-size: 0.5rem;
+        background: hsl(252 87% 68%);
+        color: white;
+        padding: 0.0625rem 0.25rem;
+        border-radius: 0.25rem;
+    }
+    .upload-preview-remove {
+        position: absolute;
+        top: 0.125rem;
+        right: 0.125rem;
         background: hsl(0 62.8% 50.6%);
         color: white;
         border: none;
         border-radius: 50%;
-        width: 24px;
-        height: 24px;
+        width: 18px;
+        height: 18px;
         display: flex;
         align-items: center;
         justify-content: center;
         cursor: pointer;
-        font-size: 14px;
+        font-size: 12px;
+        line-height: 1;
+    }
+    .add-more-btn {
+        aspect-ratio: 1;
+        border: 2px dashed hsl(220 13% 85%);
+        border-radius: 0.5rem;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        background: transparent;
+        transition: all 0.2s;
+        color: hsl(220 9% 46%);
+        gap: 0.125rem;
+    }
+    .add-more-btn:hover {
+        border-color: hsl(252 87% 68%);
+        color: hsl(252 87% 68%);
+        background: hsl(252 87% 68% / 0.05);
+    }
+    .existing-images-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(80px, 1fr));
+        gap: 0.5rem;
     }
 </style>
 @endpush
@@ -174,12 +306,15 @@
                         $stockStatus = 'Menipis';
                         $stockVariant = 'badge-warning';
                     }
+                    $allImages = $product->all_image_urls;
+                    $firstImage = $allImages[0] ?? null;
+                    $imageCount = count($allImages);
                 @endphp
-                <button type="button" class="product-card" onclick="showProductDetail({{ $product->toJson() }})">
+                <button type="button" class="product-card" onclick='showProductDetail(@json($product->toArray()), @json($allImages))'>
                     {{-- Product Image Area --}}
-                    <div class="aspect-square {{ $product->gambar ? '' : 'product-bg-' . $colorIndex }}">
-                        @if($product->gambar)
-                            <img src="{{ Str::startsWith($product->gambar, 'http') ? $product->gambar : (Str::startsWith($product->gambar, '/storage/') ? $product->gambar : asset('storage/' . $product->gambar)) }}" alt="{{ $product->nama_produk }}" class="product-img">
+                    <div class="aspect-square {{ $firstImage ? '' : 'product-bg-' . $colorIndex }}">
+                        @if($firstImage)
+                            <img src="{{ $firstImage }}" alt="{{ $product->nama_produk }}" class="product-img">
                         @else
                             <div class="product-placeholder">
                                 <i data-lucide="package" class="h-14 w-14 product-icon-{{ $colorIndex }}" style="opacity:0.7;"></i>
@@ -189,6 +324,13 @@
                         <div class="stock-badge">
                             <span class="badge {{ $stockVariant }}">{{ $stockStatus }}</span>
                         </div>
+                        {{-- Image count badge --}}
+                        @if($imageCount > 1)
+                            <div class="image-count-badge">
+                                <i data-lucide="images" class="h-3 w-3"></i>
+                                {{ $imageCount }}
+                            </div>
+                        @endif
                     </div>
                     {{-- Product Name --}}
                     <div class="p-3">
@@ -214,12 +356,23 @@
 <div id="productDetailModal" class="modal-overlay detail-modal">
     <div class="modal-content" style="max-width:48rem; padding:0; border-radius:1rem;">
         <div class="flex flex-col md:flex-row" style="min-height:400px;">
-            {{-- Left: Image --}}
+            {{-- Left: Image Carousel --}}
             <div id="detailLeft" class="detail-left md:w-2/5">
+                {{-- Placeholder (no images) --}}
                 <div id="detailImageContainer" class="w-full h-full flex items-center justify-center p-10">
                     <i data-lucide="package" id="detailPlaceholderIcon" class="h-24 w-24" style="opacity:0.8;"></i>
                 </div>
-                <img id="detailImage" src="" alt="" class="w-full h-full object-cover" style="min-height:300px; display:none;">
+                {{-- Carousel (has images) --}}
+                <div id="detailCarousel" class="carousel-container" style="display:none;">
+                    <div id="detailCarouselTrack" class="carousel-track"></div>
+                    <button id="carouselPrev" class="carousel-btn prev" onclick="carouselNav(-1)">
+                        <i data-lucide="chevron-left" class="h-4 w-4"></i>
+                    </button>
+                    <button id="carouselNext" class="carousel-btn next" onclick="carouselNav(1)">
+                        <i data-lucide="chevron-right" class="h-4 w-4"></i>
+                    </button>
+                    <div id="carouselDots" class="carousel-dots"></div>
+                </div>
                 {{-- Status badge --}}
                 <div style="position:absolute; top:1rem; left:1rem;">
                     <span id="detailStatusBadge" class="badge"></span>
@@ -347,18 +500,17 @@
         </div>
         <form method="POST" action="{{ route('products.store') }}" enctype="multipart/form-data" class="space-y-4">
             @csrf
-            {{-- Image upload --}}
+            {{-- Multi-image upload --}}
             <div>
                 <label class="form-label">Gambar Produk</label>
-                <div class="image-upload-area" onclick="document.getElementById('add_gambar_input').click()">
+                <div id="addImageUploadArea" class="image-upload-area" onclick="document.getElementById('add_gambar_input').click()">
                     <div id="add_image_placeholder">
                         <i data-lucide="image-plus" class="h-8 w-8 mx-auto mb-2" style="color:hsl(220 9% 46%);"></i>
-                        <p class="text-xs" style="color:hsl(220 9% 46%);">Klik untuk upload gambar</p>
+                        <p class="text-xs" style="color:hsl(220 9% 46%);">Klik untuk upload gambar (bisa pilih banyak)</p>
                     </div>
-                    <img id="add_image_preview" src="" alt="" style="display:none;">
-                    <button type="button" id="add_image_remove" class="image-remove-btn" onclick="event.stopPropagation(); removeAddImage()" style="display:none;">×</button>
                 </div>
-                <input type="file" id="add_gambar_input" name="gambar" accept="image/*" style="display:none;" onchange="previewAddImage(this)">
+                <input type="file" id="add_gambar_input" name="gambar[]" accept="image/*" multiple style="display:none;" onchange="handleAddImages(this)">
+                <div id="add_preview_grid" class="upload-preview-grid" style="display:none;"></div>
             </div>
             <div class="grid grid-cols-2 gap-4">
                 <div>
@@ -430,19 +582,21 @@
         </div>
         <form id="editProductForm" method="POST" enctype="multipart/form-data" class="space-y-4">
             @csrf @method('PUT')
-            {{-- Image upload --}}
+            {{-- Existing images --}}
             <div>
                 <label class="form-label">Gambar Produk</label>
-                <div class="image-upload-area" onclick="document.getElementById('edit_gambar_input').click()">
-                    <div id="edit_image_placeholder">
-                        <i data-lucide="image-plus" class="h-8 w-8 mx-auto mb-2" style="color:hsl(220 9% 46%);"></i>
-                        <p class="text-xs" style="color:hsl(220 9% 46%);">Klik untuk upload gambar</p>
+                <div id="edit_existing_images" class="existing-images-grid" style="display:none;"></div>
+                {{-- Add more images --}}
+                <div id="editImageUploadArea" class="image-upload-area mt-2" onclick="document.getElementById('edit_gambar_input').click()">
+                    <div>
+                        <i data-lucide="image-plus" class="h-6 w-6 mx-auto mb-1" style="color:hsl(220 9% 46%);"></i>
+                        <p class="text-xs" style="color:hsl(220 9% 46%);">Klik untuk tambah gambar baru</p>
                     </div>
-                    <img id="edit_image_preview" src="" alt="" style="display:none;">
-                    <button type="button" id="edit_image_remove" class="image-remove-btn" onclick="event.stopPropagation(); removeEditImage()" style="display:none;">×</button>
                 </div>
-                <input type="file" id="edit_gambar_input" name="gambar" accept="image/*" style="display:none;" onchange="previewEditImage(this)">
-                <input type="hidden" id="edit_remove_gambar" name="remove_gambar" value="0">
+                <input type="file" id="edit_gambar_input" name="gambar_baru[]" accept="image/*" multiple style="display:none;" onchange="handleEditNewImages(this)">
+                <div id="edit_new_preview_grid" class="upload-preview-grid" style="display:none;"></div>
+                {{-- Hidden inputs for removed images will be appended here --}}
+                <div id="edit_remove_inputs"></div>
             </div>
             <div class="grid grid-cols-2 gap-4">
                 <div>
@@ -508,7 +662,10 @@
 @push('scripts')
 <script>
 let currentDetailProduct = null;
+let currentDetailImages = [];
+let carouselIndex = 0;
 
+// ─── Utility ─────────────────────────────────────────────────
 function formatRupiah(n) {
     return 'Rp ' + Number(n).toLocaleString('id-ID');
 }
@@ -527,31 +684,78 @@ function formatStock(totalPcs, boxPerDus, pcsPerBox) {
     return parts.join(', ');
 }
 
-function getImageUrl(gambar) {
-    if (!gambar) return '';
-    if (gambar.startsWith('http')) return gambar;
-    if (gambar.startsWith('/storage/')) return gambar;
-    return '/storage/' + gambar;
+function getImageUrl(path) {
+    if (!path) return '';
+    if (path.startsWith('http')) return path;
+    if (path.startsWith('/storage/')) return path;
+    return '/storage/' + path;
 }
 
-function showProductDetail(product) {
+// ─── Carousel ────────────────────────────────────────────────
+function initCarousel(images) {
+    carouselIndex = 0;
+    const track = document.getElementById('detailCarouselTrack');
+    const dots = document.getElementById('carouselDots');
+    track.innerHTML = '';
+    dots.innerHTML = '';
+
+    images.forEach((url, i) => {
+        const slide = document.createElement('div');
+        slide.className = 'carousel-slide';
+        slide.innerHTML = '<img src="' + url + '" alt="Product Image ' + (i+1) + '">';
+        track.appendChild(slide);
+
+        const dot = document.createElement('button');
+        dot.className = 'carousel-dot' + (i === 0 ? ' active' : '');
+        dot.onclick = function() { goToSlide(i); };
+        dots.appendChild(dot);
+    });
+
+    updateCarousel();
+    // Show/hide nav buttons
+    document.getElementById('carouselPrev').style.display = images.length > 1 ? 'flex' : 'none';
+    document.getElementById('carouselNext').style.display = images.length > 1 ? 'flex' : 'none';
+    document.getElementById('carouselDots').style.display = images.length > 1 ? 'flex' : 'none';
+}
+
+function carouselNav(dir) {
+    const total = document.getElementById('detailCarouselTrack').children.length;
+    carouselIndex = (carouselIndex + dir + total) % total;
+    updateCarousel();
+}
+
+function goToSlide(i) {
+    carouselIndex = i;
+    updateCarousel();
+}
+
+function updateCarousel() {
+    const track = document.getElementById('detailCarouselTrack');
+    track.style.transform = 'translateX(-' + (carouselIndex * 100) + '%)';
+    const dots = document.querySelectorAll('#carouselDots .carousel-dot');
+    dots.forEach((d, i) => d.classList.toggle('active', i === carouselIndex));
+}
+
+// ─── Product Detail Modal ────────────────────────────────────
+function showProductDetail(product, images) {
     currentDetailProduct = product;
+    currentDetailImages = images || [];
     const colorIndex = (product.id % 6) + 1;
 
     // Image
     const detailLeft = document.getElementById('detailLeft');
-    const detailImage = document.getElementById('detailImage');
+    const detailCarousel = document.getElementById('detailCarousel');
     const detailPlaceholder = document.getElementById('detailImageContainer');
 
     // Reset classes
     detailLeft.className = 'detail-left md:w-2/5';
 
-    if (product.gambar) {
-        detailImage.src = getImageUrl(product.gambar);
-        detailImage.style.display = 'block';
+    if (currentDetailImages.length > 0) {
+        detailCarousel.style.display = 'block';
         detailPlaceholder.style.display = 'none';
+        initCarousel(currentDetailImages);
     } else {
-        detailImage.style.display = 'none';
+        detailCarousel.style.display = 'none';
         detailPlaceholder.style.display = 'flex';
         detailLeft.classList.add('product-bg-' + colorIndex);
         document.getElementById('detailPlaceholderIcon').className = 'h-24 w-24 product-icon-' + colorIndex;
@@ -646,6 +850,7 @@ function deleteProductFromDetail() {
     showModal('deleteProductModal');
 }
 
+// ─── Edit Product ────────────────────────────────────────────
 function editProduct(product) {
     document.getElementById('editProductForm').action = '/products/' + product.id;
     document.getElementById('edit_nama_produk').value = product.nama_produk || '';
@@ -658,82 +863,189 @@ function editProduct(product) {
     document.getElementById('edit_kategori').value = product.kategori || '';
     document.getElementById('edit_subkategori').value = product.subkategori || '';
     document.getElementById('edit_satuan_id').value = product.satuan_id || '';
-    document.getElementById('edit_remove_gambar').value = '0';
 
-    // Show existing image if any
-    const preview = document.getElementById('edit_image_preview');
-    const placeholder = document.getElementById('edit_image_placeholder');
-    const removeBtn = document.getElementById('edit_image_remove');
-    if (product.gambar) {
-        preview.src = getImageUrl(product.gambar);
-        preview.style.display = 'block';
-        placeholder.style.display = 'none';
-        removeBtn.style.display = 'flex';
+    // Show existing images
+    const existingGrid = document.getElementById('edit_existing_images');
+    const removeInputs = document.getElementById('edit_remove_inputs');
+    existingGrid.innerHTML = '';
+    removeInputs.innerHTML = '';
+
+    const images = product.images || [];
+    if (images.length > 0) {
+        existingGrid.style.display = 'grid';
+        images.forEach((img, idx) => {
+            const item = document.createElement('div');
+            item.className = 'upload-preview-item';
+            item.id = 'existing-img-' + img.id;
+            item.innerHTML =
+                '<img src="' + getImageUrl(img.path) + '" alt="Image">' +
+                (idx === 0 ? '<span class="main-badge">Utama</span>' : '') +
+                '<button type="button" class="upload-preview-remove" onclick="removeExistingImage(' + img.id + ')">&times;</button>';
+            existingGrid.appendChild(item);
+        });
     } else {
-        preview.style.display = 'none';
-        placeholder.style.display = 'block';
-        removeBtn.style.display = 'none';
+        existingGrid.style.display = 'none';
     }
+
+    // Clear new image previews
+    document.getElementById('edit_new_preview_grid').innerHTML = '';
+    document.getElementById('edit_new_preview_grid').style.display = 'none';
+    document.getElementById('edit_gambar_input').value = '';
+    editNewFiles = [];
 
     showModal('editProductModal');
     lucide.createIcons();
 }
 
-// Image preview functions
-function previewAddImage(input) {
-    const file = input.files[0];
-    if (!file) return;
-    const preview = document.getElementById('add_image_preview');
-    const placeholder = document.getElementById('add_image_placeholder');
-    const removeBtn = document.getElementById('add_image_remove');
-    const reader = new FileReader();
-    reader.onloadend = function() {
-        preview.src = reader.result;
-        preview.style.display = 'block';
-        placeholder.style.display = 'none';
-        removeBtn.style.display = 'flex';
-    };
-    reader.readAsDataURL(file);
+function removeExistingImage(imageId) {
+    const el = document.getElementById('existing-img-' + imageId);
+    if (el) el.remove();
+
+    // Add hidden input to mark for removal
+    const removeInputs = document.getElementById('edit_remove_inputs');
+    const input = document.createElement('input');
+    input.type = 'hidden';
+    input.name = 'remove_images[]';
+    input.value = imageId;
+    removeInputs.appendChild(input);
+
+    // Hide grid if empty
+    const grid = document.getElementById('edit_existing_images');
+    if (grid.children.length === 0) {
+        grid.style.display = 'none';
+    }
 }
 
-function removeAddImage() {
-    const input = document.getElementById('add_gambar_input');
-    const preview = document.getElementById('add_image_preview');
-    const placeholder = document.getElementById('add_image_placeholder');
-    const removeBtn = document.getElementById('add_image_remove');
+// ─── Add Product — Multi Image ───────────────────────────────
+let addFiles = [];
+
+function handleAddImages(input) {
+    const newFiles = Array.from(input.files);
+    addFiles = addFiles.concat(newFiles);
+    renderAddPreviews();
+    // Reset input so same file can be re-selected
     input.value = '';
-    preview.style.display = 'none';
-    placeholder.style.display = 'block';
-    removeBtn.style.display = 'none';
 }
 
-function previewEditImage(input) {
-    const file = input.files[0];
-    if (!file) return;
-    const preview = document.getElementById('edit_image_preview');
-    const placeholder = document.getElementById('edit_image_placeholder');
-    const removeBtn = document.getElementById('edit_image_remove');
-    document.getElementById('edit_remove_gambar').value = '0';
-    const reader = new FileReader();
-    reader.onloadend = function() {
-        preview.src = reader.result;
-        preview.style.display = 'block';
-        placeholder.style.display = 'none';
-        removeBtn.style.display = 'flex';
-    };
-    reader.readAsDataURL(file);
+function renderAddPreviews() {
+    const grid = document.getElementById('add_preview_grid');
+    const placeholder = document.getElementById('add_image_placeholder');
+
+    if (addFiles.length === 0) {
+        grid.style.display = 'none';
+        placeholder.style.display = 'block';
+        rebuildAddFileInput();
+        return;
+    }
+
+    placeholder.style.display = 'none';
+    grid.style.display = 'grid';
+    grid.innerHTML = '';
+
+    addFiles.forEach((file, idx) => {
+        const item = document.createElement('div');
+        item.className = 'upload-preview-item';
+
+        const img = document.createElement('img');
+        img.src = URL.createObjectURL(file);
+        item.appendChild(img);
+
+        if (idx === 0) {
+            const badge = document.createElement('span');
+            badge.className = 'main-badge';
+            badge.textContent = 'Utama';
+            item.appendChild(badge);
+        }
+
+        const removeBtn = document.createElement('button');
+        removeBtn.type = 'button';
+        removeBtn.className = 'upload-preview-remove';
+        removeBtn.innerHTML = '&times;';
+        removeBtn.onclick = function() {
+            addFiles.splice(idx, 1);
+            renderAddPreviews();
+        };
+        item.appendChild(removeBtn);
+
+        grid.appendChild(item);
+    });
+
+    // Add "add more" button
+    const addMoreBtn = document.createElement('button');
+    addMoreBtn.type = 'button';
+    addMoreBtn.className = 'add-more-btn';
+    addMoreBtn.innerHTML = '<i data-lucide="plus" class="h-5 w-5"></i><span style="font-size:0.5rem;">Tambah</span>';
+    addMoreBtn.onclick = function() { document.getElementById('add_gambar_input').click(); };
+    grid.appendChild(addMoreBtn);
+
+    rebuildAddFileInput();
+    lucide.createIcons();
 }
 
-function removeEditImage() {
-    const input = document.getElementById('edit_gambar_input');
-    const preview = document.getElementById('edit_image_preview');
-    const placeholder = document.getElementById('edit_image_placeholder');
-    const removeBtn = document.getElementById('edit_image_remove');
+function rebuildAddFileInput() {
+    // We need to create a new DataTransfer to set files on the input
+    const dt = new DataTransfer();
+    addFiles.forEach(f => dt.items.add(f));
+    document.getElementById('add_gambar_input').files = dt.files;
+}
+
+// ─── Edit Product — New Images ───────────────────────────────
+let editNewFiles = [];
+
+function handleEditNewImages(input) {
+    const newFiles = Array.from(input.files);
+    editNewFiles = editNewFiles.concat(newFiles);
+    renderEditNewPreviews();
     input.value = '';
-    preview.style.display = 'none';
-    placeholder.style.display = 'block';
-    removeBtn.style.display = 'none';
-    document.getElementById('edit_remove_gambar').value = '1';
+}
+
+function renderEditNewPreviews() {
+    const grid = document.getElementById('edit_new_preview_grid');
+
+    if (editNewFiles.length === 0) {
+        grid.style.display = 'none';
+        rebuildEditFileInput();
+        return;
+    }
+
+    grid.style.display = 'grid';
+    grid.innerHTML = '';
+
+    editNewFiles.forEach((file, idx) => {
+        const item = document.createElement('div');
+        item.className = 'upload-preview-item';
+
+        const img = document.createElement('img');
+        img.src = URL.createObjectURL(file);
+        item.appendChild(img);
+
+        const label = document.createElement('span');
+        label.className = 'main-badge';
+        label.textContent = 'Baru';
+        label.style.background = 'hsl(155 80% 45%)';
+        item.appendChild(label);
+
+        const removeBtn = document.createElement('button');
+        removeBtn.type = 'button';
+        removeBtn.className = 'upload-preview-remove';
+        removeBtn.innerHTML = '&times;';
+        removeBtn.onclick = function() {
+            editNewFiles.splice(idx, 1);
+            renderEditNewPreviews();
+        };
+        item.appendChild(removeBtn);
+
+        grid.appendChild(item);
+    });
+
+    rebuildEditFileInput();
+    lucide.createIcons();
+}
+
+function rebuildEditFileInput() {
+    const dt = new DataTransfer();
+    editNewFiles.forEach(f => dt.items.add(f));
+    document.getElementById('edit_gambar_input').files = dt.files;
 }
 </script>
 @endpush

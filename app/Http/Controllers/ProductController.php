@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Product;
+use App\Models\ProductImage;
 use App\Models\Satuan;
 use App\Models\ActivityLog;
 use Illuminate\Http\Request;
@@ -12,7 +13,7 @@ class ProductController extends Controller
 {
     public function index(Request $request)
     {
-        $query = Product::with('satuan', 'supplier');
+        $query = Product::with('satuan', 'supplier', 'images');
 
         if ($request->filled('search')) {
             $query->where('nama_produk', 'like', '%' . $request->search . '%');
@@ -33,7 +34,8 @@ class ProductController extends Controller
             'nama_produk' => 'required|string|max:255',
             'harga_beli' => 'required|numeric|min:0',
             'harga_jual' => 'required|numeric|min:0',
-            'gambar' => 'nullable|image|mimes:jpeg,png,webp,gif|max:5120',
+            'gambar' => 'nullable|array',
+            'gambar.*' => 'image|mimes:jpeg,png,webp,gif|max:5120',
         ]);
 
         $data = $request->only([
@@ -47,13 +49,33 @@ class ProductController extends Controller
             'kategori', 'subkategori',
         ]);
 
-        // Handle image upload
+        // Handle multiple image uploads
         if ($request->hasFile('gambar')) {
-            $path = $request->file('gambar')->store('products', 'public');
-            $data['gambar'] = '/storage/' . $path;
+            $files = $request->file('gambar');
+            // Set first image as main thumbnail (backward compatibility)
+            $firstPath = $files[0]->store('products', 'public');
+            $data['gambar'] = '/storage/' . $firstPath;
         }
 
-        Product::create($data);
+        $product = Product::create($data);
+
+        // Store all images in product_images table
+        if ($request->hasFile('gambar')) {
+            $files = $request->file('gambar');
+            foreach ($files as $index => $file) {
+                if ($index === 0) {
+                    // Already stored above
+                    $path = $firstPath;
+                } else {
+                    $path = $file->store('products', 'public');
+                }
+                ProductImage::create([
+                    'product_id' => $product->id,
+                    'path' => '/storage/' . $path,
+                    'sort_order' => $index,
+                ]);
+            }
+        }
 
         ActivityLog::create([
             'type' => 'product_create',
@@ -70,7 +92,8 @@ class ProductController extends Controller
             'nama_produk' => 'required|string|max:255',
             'harga_beli' => 'required|numeric|min:0',
             'harga_jual' => 'required|numeric|min:0',
-            'gambar' => 'nullable|image|mimes:jpeg,png,webp,gif|max:5120',
+            'gambar_baru' => 'nullable|array',
+            'gambar_baru.*' => 'image|mimes:jpeg,png,webp,gif|max:5120',
         ]);
 
         $data = $request->only([
@@ -84,21 +107,59 @@ class ProductController extends Controller
             'kategori', 'subkategori',
         ]);
 
-        // Handle image upload
-        if ($request->hasFile('gambar')) {
-            // Delete old image if exists
+        // Handle removal of specific images
+        if ($request->has('remove_images')) {
+            $removeIds = $request->input('remove_images', []);
+            foreach ($removeIds as $imageId) {
+                $img = ProductImage::where('id', $imageId)
+                    ->where('product_id', $product->id)
+                    ->first();
+                if ($img) {
+                    $oldPath = str_replace('/storage/', '', $img->path);
+                    Storage::disk('public')->delete($oldPath);
+                    $img->delete();
+                }
+            }
+        }
+
+        // Handle legacy remove_gambar (remove all images)
+        if ($request->input('remove_all_images') === '1') {
+            foreach ($product->images as $img) {
+                $oldPath = str_replace('/storage/', '', $img->path);
+                Storage::disk('public')->delete($oldPath);
+                $img->delete();
+            }
+            // Also remove legacy gambar
             if ($product->gambar) {
                 $oldPath = str_replace('/storage/', '', $product->gambar);
                 Storage::disk('public')->delete($oldPath);
             }
-            $path = $request->file('gambar')->store('products', 'public');
-            $data['gambar'] = '/storage/' . $path;
-        } elseif ($request->input('remove_gambar') === '1') {
-            // Remove existing image
-            if ($product->gambar) {
-                $oldPath = str_replace('/storage/', '', $product->gambar);
-                Storage::disk('public')->delete($oldPath);
+            $data['gambar'] = null;
+        }
+
+        // Handle new image uploads (append)
+        if ($request->hasFile('gambar_baru')) {
+            $files = $request->file('gambar_baru');
+            $maxOrder = $product->images()->max('sort_order') ?? -1;
+
+            foreach ($files as $file) {
+                $maxOrder++;
+                $path = $file->store('products', 'public');
+                ProductImage::create([
+                    'product_id' => $product->id,
+                    'path' => '/storage/' . $path,
+                    'sort_order' => $maxOrder,
+                ]);
             }
+        }
+
+        // Refresh and update main gambar from first image
+        $product->load('images');
+        $firstImage = $product->images->first();
+        if ($firstImage) {
+            $data['gambar'] = $firstImage->path;
+        } elseif (!isset($data['gambar'])) {
+            // No images left, clear gambar
             $data['gambar'] = null;
         }
 
@@ -120,9 +181,16 @@ class ProductController extends Controller
             return back()->with('error', 'Produk tidak bisa dihapus karena memiliki riwayat transaksi barang keluar.');
         }
 
-        // Delete image if exists
-        if ($product->gambar && file_exists(public_path($product->gambar))) {
-            unlink(public_path($product->gambar));
+        // Delete all images from storage
+        foreach ($product->images as $img) {
+            $oldPath = str_replace('/storage/', '', $img->path);
+            Storage::disk('public')->delete($oldPath);
+        }
+
+        // Delete legacy gambar
+        if ($product->gambar) {
+            $oldPath = str_replace('/storage/', '', $product->gambar);
+            Storage::disk('public')->delete($oldPath);
         }
 
         $product->delete();
